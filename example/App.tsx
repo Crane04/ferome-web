@@ -13,6 +13,28 @@ GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
 });
 
+/** Shows the initial when there is no photo or Google's photo server refuses it. */
+function Avatar({ user }: { user: User['user'] }) {
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+
+  if (user.photo && user.photo !== failedPhoto) {
+    return (
+      <Image
+        accessibilityLabel="Profile photo"
+        onError={() => setFailedPhoto(user.photo)}
+        source={{ uri: user.photo }}
+        style={styles.photo}
+      />
+    );
+  }
+  const [initial = '?'] = user.name?.trim() || user.email;
+  return (
+    <View style={[styles.photo, styles.initial]}>
+      <Text style={styles.initialText}>{initial.toUpperCase()}</Text>
+    </View>
+  );
+}
+
 export default function App() {
   const [user, setUser] = useState<User | null>(GoogleSignin.getCurrentUser());
   const [message, setMessage] = useState('');
@@ -53,7 +75,7 @@ export default function App() {
       </Text>
       {user ? (
         <View style={styles.section}>
-          {user.user.photo ? <Image source={{ uri: user.user.photo }} style={styles.photo} /> : null}
+          <Avatar user={user.user} />
           <Text style={styles.name}>{user.user.name}</Text>
           <Text>{user.user.email}</Text>
           <Text>User ID: {user.user.id}</Text>
@@ -85,6 +107,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '600' },
   section: { alignItems: 'center', gap: 12 },
   photo: { width: 72, height: 72, borderRadius: 36 },
+  initial: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b57d0' },
+  initialText: { color: '#ffffff', fontSize: 32, fontWeight: '600' },
   name: { fontSize: 18, fontWeight: '600' },
   button: { backgroundColor: '#1f1f1f', borderRadius: 4, paddingHorizontal: 20, paddingVertical: 14 },
   busy: { opacity: 0.4 },

@@ -21,7 +21,7 @@ const FAKE_GOOGLE = `
         const button = frame.contentDocument.querySelector('button');
         button.onclick = () => {
           options.click_listener();
-          if (!window.googleStaysSilent) setTimeout(() => config.callback({ credential: ${JSON.stringify(fakeIdToken())} }), 50);
+          if (!window.googleStaysSilent) setTimeout(() => config.callback({ credential: window.fakeCredential ?? ${JSON.stringify(fakeIdToken())} }), 50);
         };
       };
       parent.replaceChildren(frame);
@@ -55,6 +55,9 @@ describe.each(browsers)('example app in %s', (_name, launch) => {
     await page.route('https://accounts.google.com/gsi/client', (route) =>
       route.fulfill({ contentType: 'text/javascript', body: FAKE_GOOGLE }),
     );
+    await page.route('https://example.com/zoe.png', (route) =>
+      route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"/>' }),
+    );
     await page.goto(`http://localhost:${app.port}`);
   });
   afterEach(() => page.close());
@@ -77,6 +80,39 @@ describe.each(browsers)('example app in %s', (_name, launch) => {
     await page.getByRole('button', { name: 'Sign out' }).click();
     await page.getByText('Signed out.').waitFor();
     await custom().waitFor();
+  });
+
+  describe('profile photo', () => {
+    const photo = () => page.getByLabel('Profile photo');
+    const initial = () => page.getByText('Z', { exact: true });
+    const signIn = async () => {
+      await custom().click();
+      await google().click();
+      await page.getByText('zoe@example.com').waitFor();
+    };
+
+    it('shows the photo from the ID token', async () => {
+      const request = page.waitForRequest('https://example.com/zoe.png');
+      await signIn();
+      await request;
+      await photo().waitFor();
+      expect(await initial().count()).toBe(0);
+    });
+
+    it('shows the initial when the photo server refuses the request', async () => {
+      await page.route('https://example.com/zoe.png', (route) =>
+        route.fulfill({ status: 429, contentType: 'text/html', body: 'Too many requests' }),
+      );
+      await signIn();
+      await initial().waitFor();
+      expect(await photo().count()).toBe(0);
+    });
+
+    it('shows the initial when the token has no photo', async () => {
+      await page.evaluate((fakeCredential) => Object.assign(window, { fakeCredential }), fakeIdToken({ picture: undefined }));
+      await signIn();
+      await initial().waitFor();
+    });
   });
 
   it('signs the user out on reload', async () => {
