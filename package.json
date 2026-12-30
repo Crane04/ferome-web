@@ -1,0 +1,53 @@
+{
+  "name": "@ferome/web",
+  "version": "0.1.0",
+  "description": "Makes Expo packages with no web support really work on Expo web, without changing app code.",
+  "keywords": ["expo", "expo-web", "metro", "react-native-web", "google-signin"],
+  "homepage": "https://ferome.dev",
+  "license": "MIT",
+  "files": ["dist"],
+  "exports": {
+    "./metro": {
+      "types": "./dist/core/metro.d.ts",
+      "default": "./dist/core/metro.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "workspaces": ["example"],
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p example",
+    "test:unit": "vitest run --project unit",
+    "test:e2e": "npm run build && vitest run --project e2e",
+    "test": "npm run typecheck && npm run build && vitest run",
+    "prepack": "npm run build"
+  },
+  "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
+  "peerDependencies": {
+    "@react-native-google-signin/google-signin": "^17.0.0",
+    "expo": "^58.0.0",
+    "react": "*",
+    "react-native": "*",
+    "react-native-web": "*"
+  },
+  "peerDependenciesMeta": {
+    "@react-native-google-signin/google-signin": { "optional": true }
+  },
+  "devDependencies": {
+    "@react-native-google-signin/google-signin": "17.0.0",
+    "@types/google.accounts": "0.0.18",
+    "@types/node": "^22.0.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "expo": "~58.1.5",
+    "jsdom": "^31.3.0",
+    "playwright-core": "1.66.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-web": "^0.21.4",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
