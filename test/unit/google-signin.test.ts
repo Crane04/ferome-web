@@ -93,6 +93,7 @@ describe('signIn', () => {
     const reply = await googleReady();
     expect(google.initialize.mock.calls[0]![0]).toMatchObject({
       client_id: CLIENT_ID,
+      use_fedcm_for_button: true,
       hd: 'example.com',
       login_hint: 'zoe@example.com',
     });

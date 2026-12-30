@@ -71,6 +71,9 @@ async function signIn(params: SignInParams = {}): Promise<SignInResponse> {
         googleId.initialize({
           client_id: clientId,
           ux_mode: 'popup',
+          // Where the browser supports it (Chrome), sign in through the browser's own
+          // dialog. A popup cannot report back under Cross-Origin-Opener-Policy: same-origin.
+          use_fedcm_for_button: true,
           hd: config.hostedDomain || undefined,
           login_hint: params.loginHint || undefined,
           callback: ({ credential }) => {

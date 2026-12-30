@@ -1,4 +1,4 @@
-/** The narrowest dialog leaves this much room, and Google's button fits it. */
+/** Fits inside the dialog on a 320px wide screen. */
 export const GOOGLE_BUTTON_WIDTH = 240;
 
 const STYLES = `
@@ -32,6 +32,29 @@ export interface SignInModal {
   close(): void;
 }
 
+let lastClick: { control: Element | null; at: number } | null = null;
+
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'click',
+    ({ target }) => {
+      const control = target instanceof Element ? target.closest('button, a, input, [tabindex]') : null;
+      lastClick = { control, at: Date.now() };
+    },
+    true,
+  );
+}
+
+/**
+ * The control that started the sign-in. It has often lost focus by now: apps
+ * disable it while signing in, and Safari does not focus buttons on click.
+ */
+function findOpener(): Element | null {
+  const active = document.activeElement;
+  if (active && active !== document.body) return active;
+  return lastClick && Date.now() - lastClick.at < 1000 ? lastClick.control : null;
+}
+
 function focusGuard(onFocus: () => void): HTMLElement {
   const guard = document.createElement('span');
   guard.tabIndex = 0;
@@ -61,7 +84,7 @@ function restoreFocus(target: Element | null) {
  * including React Native modals, and makes the page behind it inert.
  */
 export function openSignInModal(onCancel: () => void): SignInModal {
-  const opener = document.activeElement;
+  const opener = findOpener();
   const dialog = document.createElement('dialog');
   dialog.setAttribute('data-ferome-google-signin', '');
   dialog.setAttribute('aria-labelledby', 'ferome-google-signin-title');

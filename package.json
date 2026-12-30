@@ -21,6 +21,7 @@
     "test:unit": "vitest run --project unit",
     "test:e2e": "npm run build && vitest run --project e2e",
     "test": "npm run typecheck && npm run build && vitest run",
+    "example:headers": "node scripts/serve-example.mjs",
     "prepack": "npm run build"
   },
   "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
