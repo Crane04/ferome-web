@@ -2,10 +2,18 @@
   "name": "@ferome/web",
   "version": "0.1.0",
   "description": "Makes Expo packages with no web support really work on Expo web, without changing app code.",
-  "keywords": ["expo", "expo-web", "metro", "react-native-web", "google-signin"],
+  "keywords": [
+    "expo",
+    "expo-web",
+    "metro",
+    "react-native-web",
+    "google-signin"
+  ],
   "homepage": "https://ferome.dev",
   "license": "MIT",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
     "./metro": {
       "types": "./dist/core/metro.d.ts",
@@ -13,7 +21,9 @@
     },
     "./package.json": "./package.json"
   },
-  "workspaces": ["example"],
+  "workspaces": [
+    "example"
+  ],
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
@@ -24,7 +34,9 @@
     "example:headers": "node scripts/serve-example.mjs",
     "prepack": "npm run build"
   },
-  "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
+  "engines": {
+    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
+  },
   "peerDependencies": {
     "@react-native-google-signin/google-signin": "^17.0.0",
     "expo": "^58.0.0",
@@ -33,7 +45,9 @@
     "react-native-web": "*"
   },
   "peerDependenciesMeta": {
-    "@react-native-google-signin/google-signin": { "optional": true }
+    "@react-native-google-signin/google-signin": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@react-native-google-signin/google-signin": "17.0.0",
@@ -50,5 +64,12 @@
     "react-native-web": "^0.21.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Crane04/ferome-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Crane04/ferome-web/issues"
   }
 }
