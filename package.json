@@ -1,6 +1,6 @@
 {
   "name": "@ferome/web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Makes Expo packages with no web support really work on Expo web, without changing app code.",
   "keywords": [
     "expo",
