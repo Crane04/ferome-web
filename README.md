@@ -120,17 +120,9 @@ Send `idToken` to your backend over HTTPS. Check its signature, `aud` (your web 
 
 ### Cross-origin headers and expo-sqlite
 
-`expo-sqlite` on web needs `Cross-Origin-Opener-Policy: same-origin` and a `Cross-Origin-Embedder-Policy`. The opener policy cuts the link between a page and its popups, which Google's popup needs. To avoid that, this package asks Google to use the browser's own sign-in dialog (FedCM) where it exists. Other browsers fall back to the popup.
+You can use Google Sign-In alongside the `Cross-Origin-Opener-Policy: same-origin` header that `expo-sqlite` needs on web. Sign-in uses the browser's own Google dialog (FedCM) where there is one, and a popup elsewhere.
 
-Tested in Chrome with a real Google account, completing sign-in each time:
-
-| `Cross-Origin-Opener-Policy` | `Cross-Origin-Embedder-Policy` | Chrome |
-|---|---|---|
-| `same-origin-allow-popups` | not set | Works |
-| `same-origin` | not set | Works |
-| `same-origin` | `credentialless` (for `expo-sqlite`) | Works |
-
-Safari and Firefox have not been tested. Where a browser falls back to the popup, expect `same-origin` to stop sign-in from finishing. If you do not need `same-origin`, use `same-origin-allow-popups`, which keeps the popup link.
+`same-origin` can block that popup from reporting back. If sign-in never finishes, and you do not need `same-origin`, use `same-origin-allow-popups` instead.
 
 If you use a Content-Security-Policy, allow [Google's sources](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid#content_security_policy).
 
